@@ -83,6 +83,10 @@ chainverify-mern/
 - `docs/screenshots/code0-activity-2.png` — Frontend stale-state review.
 - `docs/screenshots/code0-activity-3.png` — Calendar-date validation audit.
 
+![Code0 Activity 1 — Backend trace](docs/screenshots/code0-activity-1.png)
+![Code0 Activity 2 — Frontend stale-state review](docs/screenshots/code0-activity-2.png)
+![Code0 Activity 3 — Calendar date validation](docs/screenshots/code0-activity-3.png)
+
 ## AI Development Experience (Code0)
 Using `frigga.code0` alongside coding agents sped up scaffolding and edge-case auditing, though its output was treated as advisory rather than ground truth. Real friction points observed included an initial checkout/workspace mismatch before scoping to local files, incomplete PowerShell sub-command statuses, and untracked-file warnings during review.
 
