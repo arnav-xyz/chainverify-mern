@@ -1,32 +1,58 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { verifyRecord } from '../services/api';
 
-export default function VerifyLookup() {
+export default function VerifyLookup({ ledgerRevision = 0 }) {
   const [query, setQuery] = useState('');
+  const [activeQuery, setActiveQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const requestIdRef = useRef(0);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setResult(null);
-
-    const trimmed = query.trim();
-    if (!trimmed) {
-      setError('Enter a Certificate ID (e.g. CERT-2026-0001) or full SHA-256 hash.');
-      return;
+  const runLookup = useCallback(async (targetQuery, { clearPrevious = true } = {}) => {
+    const requestId = ++requestIdRef.current;
+    if (clearPrevious) {
+      setError('');
+      setResult(null);
     }
 
     setLoading(true);
     try {
-      const data = await verifyRecord(trimmed);
-      setResult(data);
+      const data = await verifyRecord(targetQuery);
+      if (requestId === requestIdRef.current) {
+        setResult(data);
+        setError('');
+      }
     } catch (err) {
-      setError(err.message || 'Verification lookup failed.');
+      if (requestId === requestIdRef.current) {
+        setResult(null);
+        setError(err.message || 'Verification lookup failed.');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
+  }, []);
+
+  useEffect(() => {
+    if (ledgerRevision > 0 && activeQuery) {
+      runLookup(activeQuery, { clearPrevious: false });
+    }
+  }, [ledgerRevision, activeQuery, runLookup]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setActiveQuery('');
+      setResult(null);
+      setError('Enter a Certificate ID (e.g. CERT-2026-0001) or full SHA-256 hash.');
+      return;
+    }
+
+    setActiveQuery(trimmed);
+    await runLookup(trimmed);
   };
 
   return (

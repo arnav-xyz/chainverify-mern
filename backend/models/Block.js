@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { isValidIssueDate } = require('../utils/chain');
 
 /**
  * Mongoose schema representing a single tamper-evident certificate block
@@ -36,7 +37,10 @@ const blockSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Issue date is required.'],
     trim: true,
-    match: [/^\d{4}-\d{2}-\d{2}$/, 'Issue date must be in YYYY-MM-DD format.'],
+    validate: {
+      validator: isValidIssueDate,
+      message: 'Issue date must be a valid calendar date in YYYY-MM-DD format.',
+    },
   },
   previousHash: {
     type: String,

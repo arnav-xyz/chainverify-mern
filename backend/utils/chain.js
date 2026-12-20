@@ -4,6 +4,19 @@ const crypto = require('crypto');
 const GENESIS_PREVIOUS_HASH = '0'.repeat(64);
 
 /**
+ * Validates that a date string is both in YYYY-MM-DD format and represents
+ * a real UTC calendar date (e.g. rejects impossible dates like 2026-02-31).
+ */
+const isValidIssueDate = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+/**
  * Computes a deterministic SHA-256 hash for a block.
  * Fields are serialized in a fixed canonical key order so hashing
  * always produces the exact same digest for identical block data.
@@ -116,6 +129,7 @@ const validateLedger = (blocks) => {
 
 module.exports = {
   GENESIS_PREVIOUS_HASH,
+  isValidIssueDate,
   calculateBlockHash,
   validateLedger,
 };

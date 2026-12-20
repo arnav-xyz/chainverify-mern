@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Block = require('../models/Block');
 const {
   GENESIS_PREVIOUS_HASH,
+  isValidIssueDate,
   calculateBlockHash,
   validateLedger,
 } = require('../utils/chain');
@@ -34,9 +35,9 @@ const createRecord = async (req, res, next) => {
     }
 
     const trimmedIssueDate = issueDate.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedIssueDate)) {
+    if (!isValidIssueDate(trimmedIssueDate)) {
       return res.status(400).json({
-        error: 'issueDate must be in ISO format YYYY-MM-DD.',
+        error: 'issueDate must be a valid calendar date in ISO format YYYY-MM-DD.',
       });
     }
 

@@ -12,6 +12,7 @@ export default function App() {
   const [recordsError, setRecordsError] = useState('');
   const [validating, setValidating] = useState(false);
   const [validationResult, setValidationResult] = useState(null);
+  const [ledgerRevision, setLedgerRevision] = useState(0);
 
   const loadHealth = useCallback(async () => {
     try {
@@ -63,11 +64,18 @@ export default function App() {
   const handleIssued = async () => {
     await loadRecords();
     setValidationResult(null);
+    setLedgerRevision((rev) => rev + 1);
   };
 
   const handleTampered = async () => {
     await loadRecords();
     setValidationResult(null);
+    setLedgerRevision((rev) => rev + 1);
+  };
+
+  const handleRefresh = async () => {
+    await loadRecords();
+    setLedgerRevision((rev) => rev + 1);
   };
 
   return (
@@ -83,14 +91,14 @@ export default function App() {
       <main className="container">
         <div className="top-grid">
           <IssueForm onIssued={handleIssued} />
-          <VerifyLookup />
+          <VerifyLookup ledgerRevision={ledgerRevision} />
         </div>
 
         <LedgerList
           records={records}
           loading={recordsLoading}
           error={recordsError}
-          onRefresh={loadRecords}
+          onRefresh={handleRefresh}
           onTampered={handleTampered}
         />
       </main>
